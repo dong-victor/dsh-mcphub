@@ -103,7 +103,10 @@ window.eval(src)
 const realRequire = (await import('node:module')).createRequire(import.meta.url)
 const client = handoff.factory((spec) => realRequire(spec))
 
-const { SlotCore } = await import('@deepseek-ai/dsh-client-ui-slots')
+const slotsSrc = readFileSync(realRequire.resolve('@deepseek-ai/dsh-client-ui-slots/client'), 'utf8')
+let slotsMod
+new Function('window', slotsSrc)({ __ModuleLoader__: { load: (h) => { slotsMod = h.factory((s) => realRequire(s)) } } })
+const { SlotCore } = slotsMod
 const core = new SlotCore()
 // Mirror the declarations: the plugin manager's own section seat (list, root)
 // plus the three retired seats, declared ON PURPOSE so the test can prove

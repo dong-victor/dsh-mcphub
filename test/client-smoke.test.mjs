@@ -22,8 +22,19 @@
  */
 import { JSDOM } from 'jsdom'
 import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
-import { SlotCore } from '@deepseek-ai/dsh-client-ui-slots'
+
+function loadSlotCore() {
+  const req = createRequire(import.meta.url)
+  const slotsPath = req.resolve('@deepseek-ai/dsh-client-ui-slots/client')
+  const slotsSrc = readFileSync(slotsPath, 'utf8')
+  let mod
+  const fn = new Function('window', slotsSrc)
+  fn({ __ModuleLoader__: { load: (h) => { mod = h.factory((s) => req(s)) } } })
+  return mod.SlotCore
+}
+const SlotCore = loadSlotCore()
 
 let failures = 0
 function check(name, condition, detail) {
